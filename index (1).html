@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2041 미래교육 대책본부 — 방탈출 콘솔</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1118;          /* 콘솔 배경 */
+    --ink-2:#141b26;        /* 패널 */
+    --ink-3:#1c2533;        /* 패널 라이트 */
+    --line:#2a3647;
+    --paper:#e8e2d2;        /* 본문 텍스트(아카이브 종이) */
+    --paper-dim:#9aa4b2;    /* 보조 텍스트 */
+    --red:#ff5d57;          /* 구조 진단 — 괴물이 된 아이들 */
+    --cyan:#37d3e0;         /* 윤리 검증 — AI 2041 */
+    --green:#5bd97a;        /* 지속가능 — 지방소멸 */
+    --gold:#f5c451;         /* 최종 금고 */
+    --shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(55,211,224,.07), transparent 60%),
+      radial-gradient(800px 500px at 10% 110%, rgba(91,217,122,.06), transparent 60%),
+      var(--ink);
+    color:var(--paper);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 80px}
+
+  /* ===== 상단 상태바 ===== */
+  .topbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    padding:14px 18px;margin-bottom:22px;box-shadow:var(--shadow)
+  }
+  .sig{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.28em;color:var(--paper-dim);text-transform:uppercase}
+  .topbar h1{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .topbar .spacer{flex:1}
+  .stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+  .stat .k{font-size:10px;letter-spacing:.18em;color:var(--paper-dim);text-transform:uppercase}
+  .stat .v{font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:700}
+  .chips{display:flex;gap:6px}
+  .chip-dot{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:.2s}
+  .chip-dot.used{background:transparent;border-color:#3a4350;opacity:.5}
+
+  /* ===== 인트로 ===== */
+  #intro .brief{
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
+    background:var(--ink-2)
+  }
+  .brief-head{
+    padding:30px 32px 24px;
+    background:
+      linear-gradient(180deg, rgba(255,93,87,.10), transparent),
+      var(--ink-2);
+    border-bottom:1px dashed var(--line)
+  }
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--red);text-transform:uppercase;margin-bottom:14px}
+  .brief-head h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .brief-head .year{color:var(--cyan)}
+  .brief-body{padding:26px 32px 30px}
+  .brief-body p{color:var(--paper);line-height:1.85;font-size:15.5px;margin-bottom:14px}
+  .brief-body .urgent{
+    border-left:3px solid var(--red);background:rgba(255,93,87,.06);
+    padding:14px 18px;border-radius:0 10px 10px 0;color:var(--paper);font-size:14.5px;line-height:1.8;margin:6px 0 4px
+  }
+  .mission-list{margin:20px 0 6px;display:grid;gap:10px}
+  .mission-list .m{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.7}
+  .badge{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;color:var(--ink)}
+  .badge.r{background:var(--red)} .badge.c{background:var(--cyan)} .badge.g{background:var(--green)}
+  .teamrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:26px 0 6px}
+  .teamrow label{font-size:13px;color:var(--paper-dim);letter-spacing:.04em}
+  input[type=text]{
+    background:var(--ink);border:1px solid var(--line);color:var(--paper);
+    border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit;min-width:230px;flex:1
+  }
+  input[type=text]:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(55,211,224,.15)}
+  .btn{
+    font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;border:none;border-radius:11px;
+    padding:13px 24px;transition:.15s;letter-spacing:.01em
+  }
+  .btn-go{background:var(--gold);color:#221a02}
+  .btn-go:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .btn-go:disabled{background:#3a4350;color:#778;cursor:not-allowed;transform:none;filter:none}
+
+  /* ===== 콘솔: 3 자물쇠 ===== */
+  #console{display:none}
+  .console-head{display:flex;align-items:baseline;gap:14px;margin:4px 2px 18px;flex-wrap:wrap}
+  .console-head h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .console-head p{color:var(--paper-dim);font-size:13.5px}
+  .locks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.locks{grid-template-columns:1fr}}
+  .lock{
+    border:1px solid var(--line);border-radius:16px;background:var(--ink-2);
+    padding:22px 20px;cursor:pointer;transition:.18s;position:relative;overflow:hidden
+  }
+  .lock:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .lock::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--accent);opacity:.85}
+  .lock[data-acc=red]{--accent:var(--red)}
+  .lock[data-acc=cyan]{--accent:var(--cyan)}
+  .lock[data-acc=green]{--accent:var(--green)}
+  .lock .key-no{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.25em;color:var(--accent);text-transform:uppercase}
+  .lock .book{font-size:12px;color:var(--paper-dim);margin:14px 0 4px}
+  .lock .lk-title{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+  .lock .lk-sub{font-size:13px;color:var(--paper-dim);line-height:1.6;min-height:38px}
+  .lock .lk-status{
+    margin-top:16px;display:flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700
+  }
+  .lock .icn{width:18px;height:18px;display:inline-block}
+  .lock.solved{cursor:default}
+  .lock.solved .lk-status{color:var(--accent)}
+  .lock.solved::after{
+    content:"";position:absolute;inset:0;border:2px solid var(--accent);border-radius:16px;
+    box-shadow:0 0 30px -6px var(--accent) inset;pointer-events:none;opacity:.8
+  }
+  .locked-status{color:var(--paper-dim)}
+  .code-reveal{font-family:"JetBrains Mono",monospace;font-size:30px;font-weight:700;letter-spacing:.18em;color:var(--accent);margin-top:6px}
+
+  /* ===== 최종 금고 ===== */
+  .vault{
+    margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--ink-2);
+    padding:24px;opacity:.5;transition:.3s;position:relative;overflow:hidden
+  }
+  .vault.armed{opacity:1;border-color:var(--gold);box-shadow:0 0 40px -10px rgba(245,196,81,.4)}
+  .vault::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--gold);opacity:.85}
+  .vault .v-eye{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase}
+  .vault h3{font-size:20px;font-weight:800;margin:10px 0 4px}
+  .vault p.v-desc{color:var(--paper-dim);font-size:13.5px;line-height:1.7}
+  .codeboxes{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+  .codeboxes input{
+    width:120px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:24px;letter-spacing:.2em;font-weight:700;
+    background:var(--ink);border:1px solid var(--line);color:var(--paper);border-radius:10px;padding:12px 8px
+  }
+  .codeboxes input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.15)}
+  .codeboxes input.ok{border-color:var(--green);color:var(--green)}
+  .codeboxes input.bad{border-color:var(--red)}
+
+  /* ===== 모달 ===== */
+  .overlay{
+    display:none;position:fixed;inset:0;background:rgba(6,9,14,.78);backdrop-filter:blur(3px);
+    z-index:50;padding:24px;overflow-y:auto
+  }
+  .overlay.open{display:flex;align-items:flex-start;justify-content:center}
+  .modal{
+    background:var(--ink-2);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;
+    margin:auto;box-shadow:var(--shadow);overflow:hidden;border-top:4px solid var(--accent)
+  }
+  .modal[data-acc=red]{--accent:var(--red)}
+  .modal[data-acc=cyan]{--accent:var(--cyan)}
+  .modal[data-acc=green]{--accent:var(--green)}
+  .modal[data-acc=gold]{--accent:var(--gold)}
+  .m-head{padding:24px 26px 18px;border-bottom:1px dashed var(--line)}
+  .m-head .key-no{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.25em;color:var(--accent);text-transform:uppercase}
+  .m-head h3{font-size:23px;font-weight:800;margin-top:10px;letter-spacing:-.01em}
+  .m-head .book{font-size:12.5px;color:var(--paper-dim);margin-top:4px}
+  .m-body{padding:22px 26px 8px}
+  .scenario{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.8;color:var(--paper);margin-bottom:18px}
+  .scenario b{color:var(--accent)}
+  .q{font-weight:700;font-size:15px;margin-bottom:14px;line-height:1.6}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;
+    padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:.13s;font-size:14.5px;line-height:1.6
+  }
+  .opt:hover{border-color:var(--accent);background:rgba(255,255,255,.02)}
+  .opt input{margin-top:3px;accent-color:var(--accent);width:17px;height:17px;flex:none;cursor:pointer}
+  .opt.sel{border-color:var(--accent);background:rgba(255,255,255,.04)}
+  .opt .onum{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--accent);flex:none}
+  .feedback{min-height:22px;font-size:13.5px;margin:6px 2px 0;font-weight:600;line-height:1.6}
+  .feedback.err{color:var(--red)} .feedback.hint{color:var(--gold)} .feedback.ok{color:var(--green)}
+  .m-foot{display:flex;gap:10px;padding:18px 26px 24px;flex-wrap:wrap;align-items:center}
+  .btn-sub{background:var(--accent);color:var(--ink)}
+  .btn-sub:hover{filter:brightness(1.08)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--paper-dim)}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+  .m-foot .spacer{flex:1}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  /* ===== 최종 합성 ===== */
+  .synth{display:none}
+  .synth textarea{
+    width:100%;background:var(--ink);border:1px solid var(--line);color:var(--paper);border-radius:12px;
+    padding:16px;font-family:inherit;font-size:14.5px;line-height:1.7;resize:vertical;min-height:130px
+  }
+  .synth textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.12)}
+  .synth-block{margin-bottom:20px}
+  .synth-block .lab{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;margin-bottom:10px}
+  .synth-block .lab .dot{width:11px;height:11px;border-radius:50%}
+  .copybox{
+    position:relative;background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-size:13.5px;line-height:1.75;color:var(--paper)
+  }
+  .copybox .copy{
+    position:absolute;top:12px;right:12px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;
+    background:var(--ink-3);border:1px solid var(--line);color:var(--paper-dim);border-radius:7px;padding:6px 10px;cursor:pointer
+  }
+  .copybox .copy:hover{color:var(--gold);border-color:var(--gold)}
+
+  /* ===== 탈출 성공 ===== */
+  #win{display:none;text-align:center;padding:60px 20px}
+  #win .star{font-size:13px;letter-spacing:.35em;color:var(--gold);font-family:"JetBrains Mono",monospace;margin-bottom:18px}
+  #win h2{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  #win .clear-stats{display:flex;gap:30px;justify-content:center;margin:30px 0;flex-wrap:wrap}
+  #win .cs{display:flex;flex-direction:column}
+  #win .cs .v{font-family:"JetBrains Mono",monospace;font-size:32px;font-weight:700;color:var(--gold)}
+  #win .cs .k{font-size:11px;letter-spacing:.18em;color:var(--paper-dim);text-transform:uppercase;margin-top:4px}
+
+  .footer-note{margin-top:34px;text-align:center;font-size:11.5px;color:#56616f;letter-spacing:.02em;line-height:1.7}
+  .reset-link{background:none;border:none;color:#56616f;text-decoration:underline;cursor:pointer;font-family:inherit;font-size:11.5px}
+  .reset-link:hover{color:var(--paper-dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 상태바 -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div>
+      <div class="sig">F.E.T. · Future Education Taskforce</div>
+      <h1>미래교육 대책본부 콘솔</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="stat"><span class="k">팀</span><span class="v" id="teamLabel">—</span></div>
+    <div class="stat"><span class="k">경과</span><span class="v mono" id="timer">00:00</span></div>
+    <div class="stat">
+      <span class="k">SOS 힌트칩</span>
+      <span class="chips" id="chips"><span class="chip-dot"></span><span class="chip-dot"></span></span>
+    </div>
+  </div>
+
+  <!-- ===== 인트로 ===== -->
+  <section id="intro">
+    <div class="brief">
+      <div class="brief-head">
+        <div class="eyebrow">기밀 사건 파일 · 거울방의 아이들</div>
+        <h2><span class="year">2041</span> 한별고, 거울이 깨진 날</h2>
+      </div>
+      <div class="brief-body">
+        <p>때는 2041년. 2026년, 나라가 한 편의 드라마로 들끓었던 걸 기억하는 사람은 이제 많지 않다. 교권보호국 소속 나화진이 문제 학생과 악성 학부모를 힘으로 응징하던 그 <b>‘참교육’</b> 말이다. 통쾌하다고들 했다. 그리고 그해, 정말로 <b>교권보호국</b>이 생겼다.</p>
+        <p>15년이 지났다. 통계는 분명 좋아졌다. 교권침해 신고는 절반으로 줄었고, 교실은 조용해졌다. 다만 아이들은 ‘잘못하지 않는 법’이 아니라 <b>‘걸리지 않는 법’</b>을 먼저 익혔다. 처벌이 무서워 입을 다물었고, 그래서 도움이 필요한 아이의 신호는 더 깊이 숨어버렸다. 그 사이 교권보호국의 인력과 예산은 도시의 큰 학교로 흘러갔다. 소멸을 앞둔 작은 학교에는 사람 대신 시스템이 왔다. <b>한별고</b>가 딱 그랬다 — 이름뿐인 보호, 사람 없는 학교.</p>
+        <div class="urgent">
+          한별고는 도시 과밀학교에서 갈등을 겪은 아이들을 ‘자연·공동체 회복교육’이라는 명분으로 받아들인 위탁학교다. 그러나 받는 학교엔 상담교사도, AI 윤리 수업도 없었다. 인간 교사는 단 셋. 그들마저 아이들의 정서·발달 데이터를 화면으로 체크하는 행정에 갇혀, 대시보드 숫자만 보며 ‘돌봄이 잘 굴러간다’고 믿었다. 정작 사람의 자리는 AI 교사보조 <b>‘하늬’</b>가 메웠다.<br><br>
+          모니터 뒤에 어른이 숨은 사이, 방치된 아이들은 ‘하늬’의 허점을 파고들었다. 교사 <b>B</b>의 얼굴과 목소리로 가짜 영상을 만들기 시작했고, 장난은 이내 <b>돈벌이</b>로 변했다. 그 영상 안에는 <b>정체불명의 암시장 거래 정황</b>까지 숨어들었다. 오래 소외돼 있던 지역 원주민 학생들마저, 별다른 죄의식도 없이 그 흐름에 휩쓸렸다. 교사 B는 하지도 않은 말과 행동으로 매장당한 채, 끝내 학교에 나오지 못한다.
+        </div>
+        <p>여론은 또 그 드라마를 떠올린다. <b>“시골에 격리했더니 괴물이 됐다. 교권보호국을 더 키워 강하게 처벌하라.”</b> 정말 그것이 답일까. 15년을 자랑해온 그 제도는, 왜 이 아이들만은 지키지 못했나. <b>세 개의 증거</b>가 전혀 다른 이야기를 들려준다.</p>
+
+        <div class="mission-list">
+          <div class="m"><span class="badge r">1</span><div><b>구조 해독 키</b> · 증거 A 〈상담 일지〉 — 누가 이 아이들을 ‘방치’했나. (『괴물이 된 아이들』)</div></div>
+          <div class="m"><span class="badge c">2</span><div><b>윤리 판독 키</b> · 증거 B 〈‘하늬’ 로그·메타데이터〉 — AI 사칭을 막는 ‘선’은 어디인가. (『AI 2041』)</div></div>
+          <div class="m"><span class="badge g">3</span><div><b>지속가능 키</b> · 증거 C 〈예산 편성표〉 — 소멸지역 위탁학교를 어떻게 살릴까. (『지방소멸』)</div></div>
+        </div>
+
+        <div class="teamrow">
+          <label for="teamName">대책팀 코드네임</label>
+          <input type="text" id="teamName" placeholder="예: 한별 비상대책 3팀" maxlength="22" autocomplete="off">
+          <button class="btn btn-go" id="startBtn" disabled>대책본부 입장 →</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note">책은 이미 읽었다. 이제 각 열쇠는, 그 책을 읽은 전문가가 ‘증거’를 펼쳐 푼다.</div>
+  </section>
+
+  <!-- ===== 콘솔 ===== -->
+  <section id="console">
+    <div class="console-head">
+      <h2>3개의 열쇠를 벼려라</h2>
+      <p>순서는 자유다. 셋을 모두 해제하면 최종 금고가 깨어난다.</p>
+    </div>
+    <div class="locks" id="locksGrid"></div>
+
+    <div class="vault" id="vault">
+      <div class="v-eye">최종 금고 · 통합 마스터플랜</div>
+      <h3>🔒 세 개의 코드를 입력하라</h3>
+      <p class="v-desc">세 열쇠가 모두 모이면 활성화된다. 각 열쇠가 내준 3자리 코드를 순서대로 입력하라.</p>
+      <div class="codeboxes">
+        <input type="text" class="mono" id="vc1" inputmode="numeric" maxlength="3" placeholder="●●●" disabled>
+        <input type="text" class="mono" id="vc2" inputmode="numeric" maxlength="3" placeholder="●●●" disabled>
+        <input type="text" class="mono" id="vc3" inputmode="numeric" maxlength="3" placeholder="●●●" disabled>
+        <button class="btn btn-go" id="vaultBtn" disabled>금고 개방</button>
+      </div>
+      <div class="feedback" id="vaultFb"></div>
+    </div>
+    <div class="footer-note"><button class="reset-link" onclick="resetAll()">처음부터 다시</button></div>
+  </section>
+
+  <!-- ===== 최종 합성 ===== -->
+  <section id="winWrap"></section>
+</div>
+
+<!-- 자물쇠 모달 -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal" data-acc="red">
+    <div class="m-head">
+      <div class="key-no" id="mKeyNo">KEY 01</div>
+      <h3 id="mTitle"></h3>
+      <div class="book" id="mBook"></div>
+    </div>
+    <div class="m-body">
+      <div class="scenario" id="mScenario"></div>
+      <div class="q" id="mQ"></div>
+      <div id="mOpts"></div>
+      <div class="feedback" id="mFb"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-ghost" id="sosBtn">🆘 SOS 힌트칩 쓰기</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="closeModal()">닫기</button>
+      <button class="btn btn-sub" id="submitBtn">제출</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 데이터 ===================== */
+const LOCKS = [
+  {
+    id:0, acc:"red", keyNo:"KEY 01", book:"증거 A 〈상담 일지〉 · 구조 해독",
+    title:"누가 이 아이들을 방치했나", sub:"상담 일지가 가리키는 구조적 원인을 진단한다",
+    scenario:"<b>증거 A — 한별고 주간 상담 일지.</b> 12주 내내 ‘상담원 없음’ 또는 ‘하늬(AI) 자동 매크로 답변’으로 처리돼 있다. 여론은 <b>“도시 문제아들이 시골 학교를 망쳤다”</b>고 하지만, 이 일지는 다른 말을 한다.",
+    q:"이 일지가 가리키는 <b>‘구조적 원인’</b>(개인 기질이 아니라 시스템이 만든 균열) 3개를 고르라.",
+    options:[
+      "위탁 온 아이들이 원래 공격적인 기질이라서",
+      "회복위탁 학교인데 상담·생활지도 인력이 단 한 명도 배치되지 않아서",
+      "도시 과밀학교가 갈등 학생을 ‘격리’해 떠넘기기만 하고 돌봄은 빼놓아서",
+      "도시 아이들이라 시골 정서에 적응하지 못해서",
+      "인간 교사들이 대시보드 데이터만 확인하며, 정서적 돌봄은 다 AI 보조 ‘하늬’에 맡겨버려서",
+      "원주민(지역) 학생들이 원래 통제가 안 되는 동네라서"
+    ],
+    answer:[1,2,4], code:"235",
+    hint:"①④는 기질·적응 탓, ⑥은 ‘지역 낙인’ 함정이다. 일지가 보여주는 건 아이의 결함이 아니라 ‘아무도 없었다’는 사실 — 인력·돌봄·시스템의 공백을 가리키는 진술만 남겨라.",
+    win:"구조 해독 완료. 이 아이들을 ‘괴물’로 만든 건 출신이 아니라 <b>격리 떠넘기기·돌봄 인력 0명·데이터 뒤에 숨은 교사</b>였다. 도시 아이도, 지역 아이도 함께 방치됐다."
+  },
+  {
+    id:1, acc:"cyan", keyNo:"KEY 02", book:"증거 B 〈‘하늬’ 로그〉 · 윤리 판독",
+    title:"AI 사칭을 막는 ‘선’은 어디인가", sub:"재발 방지책의 윤리적 경계를 가른다",
+    scenario:"<b>증거 B — AI 교사보조 ‘하늬’의 접근 로그와 영상 메타데이터.</b> 교사 B의 가상 아바타를 사칭한 불법 합성 영상이 폐쇄형 커뮤니티에 유통됐고, 그 안에서 정체불명의 암시장 거래 정황까지 포착됐다. 본부가 보안 대책 5개를 긴급히 올렸는데 — ‘안전’을 내세운 대책이 오히려 감시·통제의 역설에 빠질 수 있다.",
+    q:"5개 재발 방지책 중 <b>‘윤리적 선을 넘은(인권·사생활 침해)’</b> 것 3개를 가려내라.",
+    options:[
+      "AI가 교사·학생을 사칭한 딥페이크·불법합성물을 자동 탐지·차단한다",
+      "전교생의 메시지·영상·통화를 24시간 전부 들여다보고 자동 수집한다",
+      "‘AI 사칭’이 의심되면 인간 교사가 직접 본인 확인하는 2차 절차를 둔다",
+      "AI가 학생마다 ‘범죄 위험 점수’를 매겨 자동 분류·꼬리표를 붙인다",
+      "위탁생 출신이라는 이유로 특정 학생군을 상시 우선 감시 대상에 올린다"
+    ],
+    answer:[1,3,4], code:"245",
+    hint:"①은 사칭·불법물 차단, ③은 인간이 직접 확인하는 비례적 절차 — 둘 다 선 안쪽이다. ‘전수 사찰·자동 낙인·출신 차별 감시’가 선을 넘는다(⑤는 또 다른 낙인!).",
+    win:"윤리 판독 완료. 돌봄과 감시를 가르는 건 <b>비례성·최소수집·인간의 개입</b>. ‘위탁생이라서 감시’ 같은 출신 차별은 사건을 만든 ‘방치·낙인’을 그대로 반복하는 것이다."
+  },
+  {
+    id:2, acc:"green", keyNo:"KEY 03", book:"증거 C 〈예산 편성표〉 · 지속가능",
+    title:"이 학교를 어떻게 살릴까", sub:"소멸지역 위탁학교의 지속가능 대책을 설계한다",
+    scenario:"<b>증거 C — 한별고 예산 편성표.</b> 인건비 70% 삭감, AI 시스템 유지비 200% 증액. 인력을 빼고 기계를 채운 이 구조가 사건의 토양이었다. 학교를 ‘없애는’ 게 아니라 ‘바꾸는’ 대책을 설계하라.",
+    q:"소멸지역 위탁학교가 <b>‘1년 뒤에도 살아남는’</b> 지속가능 대책 3개를 고르라.",
+    options:[
+      "재발을 막겠다며 최신 AI 감시 기자재를 또 대량 구매해 시설을 늘린다",
+      "AI가 비운 자리에 인간 교사·상담 인력을 다시 채우고 1인당 학생 수를 줄인다",
+      "위탁생과 원주민 학생이 ‘AI 윤리·미디어 리터러시’를 또래·세대 함께 배우는 정규 과정을 만든다",
+      "지역 주민·졸업생이 마을교사로 참여하고, 학교를 지역 돌봄·생존 거점으로 재정의한다"
+    ],
+    answer:[1,2,3], code:"234",
+    hint:"①은 예산표가 이미 보여준 함정 — ‘인력 빼고 AI에 과투자’를 또 반복하는 것이다. 기계 확충은 원인을 되풀이할 뿐이다. ‘인간 돌봄 인력 재배치 · 도농 디지털 리터러시 격차 해소 · 학교의 지역 공동체 허브화’ — 소규모 학교만의 강점을 살린 선지를 연결하라.",
+    win:"지속가능 판정 완료. 소멸을 견디는 건 또 한 번의 AI 과투자가 아니라 <b>인간 돌봄의 회복·세대를 넘는 함께 배우기·지역 자원의 순환</b>. 학교를 ‘교육기관’에서 ‘지역 생존 거점’으로 바꾸는 일이다."
+  }
+];
+
+/* ===================== 상태 ===================== */
+let solved=[false,false,false];
+let chips=2;
+let current=0;
+let usedSosThisLock={};
+let startTime=null, timerInt=null;
+
+/* ===================== 인트로 ===================== */
+const teamInput=document.getElementById('teamName');
+const startBtn=document.getElementById('startBtn');
+teamInput.addEventListener('input',()=>{startBtn.disabled=teamInput.value.trim().length<1;});
+teamInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!startBtn.disabled)startGame();});
+startBtn.addEventListener('click',startGame);
+
+function startGame(){
+  const name=teamInput.value.trim()||"무명 대책팀";
+  document.getElementById('teamLabel').textContent=name;
+  document.getElementById('intro').style.display='none';
+  document.getElementById('console').style.display='block';
+  document.getElementById('topbar').style.display='flex';
+  renderLocks();
+  startTime=Date.now();
+  timerInt=setInterval(updTimer,1000);
+}
+function updTimer(){
+  const s=Math.floor((Date.now()-startTime)/1000);
+  const m=String(Math.floor(s/60)).padStart(2,'0');
+  const sec=String(s%60).padStart(2,'0');
+  document.getElementById('timer').textContent=`${m}:${sec}`;
+}
+
+/* ===================== 콘솔 렌더 ===================== */
+const lockIconLocked='<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const lockIconOpen='<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg>';
+
+function renderLocks(){
+  const grid=document.getElementById('locksGrid');
+  grid.innerHTML='';
+  LOCKS.forEach((L,i)=>{
+    const el=document.createElement('div');
+    el.className='lock'+(solved[i]?' solved':'');
+    el.dataset.acc=L.acc;
+    el.innerHTML=`
+      <div class="key-no">${L.keyNo}</div>
+      <div class="book">${L.book}</div>
+      <div class="lk-title">${L.title}</div>
+      <div class="lk-sub">${L.sub}</div>
+      ${ solved[i]
+        ? `<div class="lk-status">${lockIconOpen} 해제됨</div><div class="code-reveal">${L.code}</div>`
+        : `<div class="lk-status locked-status">${lockIconLocked} 잠김 — 열려면 클릭</div>` }
+    `;
+    if(!solved[i]) el.addEventListener('click',()=>openModal(i));
+    grid.appendChild(el);
+  });
+  updateVaultArm();
+}
+
+/* ===================== 모달 ===================== */
+const overlay=document.getElementById('overlay');
+const modal=document.getElementById('modal');
+let selection=new Set();
+
+function openModal(i){
+  current=i; selection=new Set();
+  const L=LOCKS[i];
+  modal.dataset.acc=L.acc;
+  document.getElementById('mKeyNo').textContent=L.keyNo;
+  document.getElementById('mTitle').textContent=L.title;
+  document.getElementById('mBook').textContent=L.book;
+  document.getElementById('mScenario').innerHTML=L.scenario;
+  document.getElementById('mQ').innerHTML=L.q;
+  const fb=document.getElementById('mFb'); fb.textContent=''; fb.className='feedback';
+  const opts=document.getElementById('mOpts'); opts.innerHTML='';
+  const circ=['①','②','③','④','⑤','⑥'];
+  L.options.forEach((o,idx)=>{
+    const row=document.createElement('label');
+    row.className='opt';
+    row.innerHTML=`<input type="checkbox" value="${idx}"><span class="onum">${circ[idx]}</span><span>${o}</span>`;
+    const cb=row.querySelector('input');
+    cb.addEventListener('change',()=>{
+      if(cb.checked){selection.add(idx);row.classList.add('sel');}
+      else{selection.delete(idx);row.classList.remove('sel');}
+    });
+    opts.appendChild(row);
+  });
+  const sosBtn=document.getElementById('sosBtn');
+  sosBtn.disabled = chips<=0 || usedSosThisLock[i];
+  sosBtn.textContent = usedSosThisLock[i] ? '🆘 힌트 사용됨' : `🆘 SOS 힌트칩 쓰기 (남은 ${chips})`;
+  overlay.classList.add('open');
+}
+function closeModal(){overlay.classList.remove('open');}
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
+
+document.getElementById('sosBtn').addEventListener('click',()=>{
+  if(chips<=0||usedSosThisLock[current])return;
+  chips--; usedSosThisLock[current]=true;
+  const fb=document.getElementById('mFb');
+  fb.className='feedback hint'; fb.textContent='💡 '+LOCKS[current].hint;
+  document.querySelectorAll('#chips .chip-dot').forEach((d,i)=>{if(i>=chips)d.classList.add('used');});
+  const sosBtn=document.getElementById('sosBtn');
+  sosBtn.disabled=true; sosBtn.textContent='🆘 힌트 사용됨';
+});
+
+document.getElementById('submitBtn').addEventListener('click',()=>{
+  const L=LOCKS[current];
+  const fb=document.getElementById('mFb');
+  const ans=new Set(L.answer);
+  const pick=selection;
+  if(pick.size===0){fb.className='feedback err';fb.textContent='최소 한 개는 선택하라.';shake();return;}
+  let correct=[...pick].filter(x=>ans.has(x)).length;
+  let wrong=[...pick].filter(x=>!ans.has(x)).length;
+  const exact = pick.size===ans.size && wrong===0;
+  if(exact){
+    fb.className='feedback ok';
+    fb.innerHTML='🔓 '+L.win+`<br><b>코드 확보: ${L.code}</b>`;
+    solved[current]=true;
+    setTimeout(()=>{closeModal();renderLocks();},1400);
+  }else{
+    fb.className='feedback err';
+    let msg=`정답이 아니다. (정답 3개 중 ${correct}개 적중`;
+    if(wrong>0)msg+=`, 선을 넘긴 선택 ${wrong}개 포함`;
+    msg+=`) 다시 살펴보라.`;
+    if(chips>0 && !usedSosThisLock[current]) msg+=' 막히면 SOS 힌트칩을 써도 좋다.';
+    fb.textContent=msg; shake();
+  }
+});
+function shake(){modal.classList.add('shake');setTimeout(()=>modal.classList.remove('shake'),420);}
+
+/* ===================== 최종 금고 ===================== */
+function updateVaultArm(){
+  const armed=solved.every(Boolean);
+  const v=document.getElementById('vault');
+  ['vc1','vc2','vc3','vaultBtn'].forEach(id=>document.getElementById(id).disabled=!armed);
+  if(armed){v.classList.add('armed');document.getElementById('vault').querySelector('h3').textContent='🔓 금고 작동 — 코드를 입력하라';}
+}
+['vc1','vc2','vc3'].forEach((id,idx)=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input',()=>{
+    el.value=el.value.replace(/\D/g,'').slice(0,3);
+    el.classList.remove('bad');
+    if(el.value.length===3 && idx<2){document.getElementById(['vc1','vc2','vc3'][idx+1]).focus();}
+  });
+});
+document.getElementById('vaultBtn').addEventListener('click',()=>{
+  const v=[document.getElementById('vc1'),document.getElementById('vc2'),document.getElementById('vc3')];
+  const want=['235','245','234'];
+  const fb=document.getElementById('vaultFb');
+  let allok=true;
+  v.forEach((el,i)=>{
+    if(el.value===want[i]){el.classList.add('ok');el.classList.remove('bad');}
+    else{el.classList.add('bad');el.classList.remove('ok');allok=false;}
+  });
+  if(allok){fb.className='feedback ok';fb.textContent='✅ 금고 개방. 통합 마스터플랜 단계로 진입한다…';setTimeout(showSynth,900);}
+  else{fb.className='feedback err';fb.textContent='코드가 맞지 않는다. 각 열쇠가 내준 3자리 코드를 순서대로 확인하라.';}
+});
+
+/* ===================== 합성 + 탈출 ===================== */
+function showSynth(){
+  document.getElementById('console').style.display='none';
+  const wrap=document.getElementById('winWrap');
+  wrap.innerHTML=`
+   <section class="synth" id="synth" style="display:block">
+    <div class="console-head"><h2>🏛️ 통합 마스터플랜 작성</h2><p>세 개의 열쇠를 하나의 대책으로 엮는다. 학교운영위원회 60초 피칭의 뼈대가 된다.</p></div>
+
+    <div class="synth-block">
+      <div class="lab"><span class="dot" style="background:var(--red)"></span>① 구조 진단 — 우리가 진짜 풀어야 할 원인은?</div>
+      <textarea id="s1" placeholder="예) 처벌이 아니라, 돌봄을 기계에 외주화한 구조·격리 떠넘기기·교육격차를 함께 건드린다…"></textarea>
+    </div>
+    <div class="synth-block">
+      <div class="lab"><span class="dot" style="background:var(--cyan)"></span>② 윤리 검증 — 어떤 기술을, 어디까지만 쓸 것인가?</div>
+      <textarea id="s2" placeholder="예) 불법물 자동차단·익명 위기알림은 도입, 전수감시·자동낙인은 금지…"></textarea>
+    </div>
+    <div class="synth-block">
+      <div class="lab"><span class="dot" style="background:var(--green)"></span>③ 지속가능 — 소멸지역에서도 살아남는 실행안은?</div>
+      <textarea id="s3" placeholder="예) 학교를 세대통합 마을허브로, 인근 학교와 온라인 연결, 주민 마을교사 순환…"></textarea>
+    </div>
+
+    <div class="synth-block">
+      <div class="lab">🦹 제미나이 '악마의 변호인' 단계 — 우리 플랜을 일부러 공격하게 하라</div>
+      <div class="copybox">
+        <button class="copy" onclick="copyPrompt(this)">복사</button>
+        <span id="devil">너는 우리 대책을 반대하는 깐깐한 학교운영위원이야. 아래 [통합 마스터플랜]의 가장 약한 지점 3가지를 날카롭게 지적해줘. 특히 ①예산·인력이 정말 가능한지 ②학생 인권·사생활을 침해하지 않는지 ③소멸지역에서 1년 뒤에도 지속될지를 공격해줘. 그다음, 우리가 그 반박에 어떻게 답하면 좋을지 보완책도 한 줄씩 제안해줘.\n\n[통합 마스터플랜]\n(여기에 위 ①②③ 내용을 붙여넣기)</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-go" id="escapeBtn">🚪 최종 탈출 — 대책 제출</button>
+    </div>
+   </section>
+  `;
+  document.getElementById('escapeBtn').addEventListener('click',escapeNow);
+  wrap.scrollIntoView({behavior:'smooth'});
+}
+function copyPrompt(btn){
+  const t=document.getElementById('devil').textContent;
+  navigator.clipboard?.writeText(t).then(()=>{btn.textContent='복사됨 ✓';setTimeout(()=>btn.textContent='복사',1500);})
+    .catch(()=>{btn.textContent='직접 선택하라';});
+}
+function escapeNow(){
+  const need=['s1','s2','s3'].map(id=>document.getElementById(id).value.trim());
+  if(need.some(v=>v.length<5)){
+    alert('세 칸을 모두 채워야 탈출할 수 있다. 한 줄씩이라도 좋다.');return;
+  }
+  clearInterval(timerInt);
+  const elapsed=document.getElementById('timer').textContent;
+  document.getElementById('synth').style.display='none';
+  const wrap=document.getElementById('winWrap');
+  wrap.innerHTML+=`
+   <section id="win" style="display:block">
+     <div class="star">★  M I S S I O N   C L E A R  ★</div>
+     <h2>한별고를 구했다</h2>
+     <p style="color:var(--paper-dim);font-size:15px;line-height:1.8;max-width:560px;margin:0 auto">
+       처벌이 아니라 구조를, 감시가 아니라 돌봄을, 과투자가 아니라 지속을 선택한 대책팀<br><b style="color:var(--paper)">${document.getElementById('teamLabel').textContent}</b>의 마스터플랜이 학교운영위를 통과했다.</p>
+     <div class="clear-stats">
+       <div class="cs"><span class="v">${elapsed}</span><span class="k">소요 시간</span></div>
+       <div class="cs"><span class="v">${2-chips}/2</span><span class="k">SOS 사용</span></div>
+       <div class="cs"><span class="v">3/3</span><span class="k">열쇠 확보</span></div>
+     </div>
+     <p style="color:var(--paper-dim);font-size:14px;line-height:1.8;max-width:560px;margin:18px auto 0">
+       이제 종이로 '미래 교사 선언문'을 작성하라. 오늘 푼 위기 중 <b style="color:var(--gold)">당신이 평생 붙잡고 싶은 한 가지</b>는 무엇이었나?</p>
+     <div class="footer-note" style="margin-top:30px"><button class="reset-link" onclick="resetAll()">새 팀으로 다시 시작</button></div>
+   </section>`;
+  document.getElementById('win').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===================== 리셋 ===================== */
+function resetAll(){
+  solved=[false,false,false];chips=2;usedSosThisLock={};selection=new Set();
+  clearInterval(timerInt);
+  document.getElementById('winWrap').innerHTML='';
+  document.getElementById('console').style.display='none';
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('intro').style.display='block';
+  document.getElementById('timer').textContent='00:00';
+  document.querySelectorAll('#chips .chip-dot').forEach(d=>d.classList.remove('used'));
+  teamInput.value='';startBtn.disabled=true;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
